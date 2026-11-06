@@ -5,7 +5,18 @@ This Fork is owned by [@Omni-KingZeno](https://github.com/Omni-KingZeno)<br>
 The Original Fork is owned by [@santacrab2](https://github.com/santacrab2) (Discord: santacrab)<br>
 The original project is owned by [@architdate](https://github.com/architdate) (Discord: thecommondude) and [@kwsch](https://github.com/kwsch) (Discord: kwsch).
 
-## Building  
+## Installation and Usage
+If you are trying to install the plugin, follow these instructions on the Wiki. The Wiki also documents other features of the program.
+https://github.com/santacrab2/PKHeX-Plugins/wiki/Installing-PKHeX-Plugins
+
+## Support Server
+Please refer to the [Wiki](https://github.com/santacrab2/PKHeX-Plugins/wiki) first for usage information and help first, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
+
+[<img src="https://discord.com/api/guilds/872587205787394119/widget.png?style=banner2">](https://discord.com/invite/vxT5sSHvvn) <br>
+**Website with Links to downloads for this and other projects by Santacrab**
+[The Sea Tavern's website](https://piplup.net)
+
+## Building  (Developers Only)
 This project requires an IDE that supports compiling .NET based code, such as Visual Studio 2026, and the [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
 
 **Regular Builds**  
@@ -17,7 +28,7 @@ Regular builds will usually succeed unless there are changes that are incompatib
    - The compiled DLL `AutoModPlugins.dll` for AutoLegality will be in the `AutoLegalityMod\bin\Release\net9.0-windows` directory.
 
 **Bleeding Edge Builds**  
-Use this build method only if the regular builds fail. The Azure Pipelines CI will always use the bleeding edge build method. More details regarding this can be seen in the [azure-pipelines.yml](https://github.com/santacrab2/PKHeX-Plugins/blob/master/azure-pipelines.yml) file.
+Nightly Link for Development Build: [PKHeX-Plugins.zip](https://nightly.link/santacrab2/PKHeX-Plugins/workflows/build/cherrytree/PKHeX-Plugins.zip)
 
 - Clone the PKHeX repository using: `$ git clone https://github.com/kwsch/PKHeX.git`.
 - Clone the PKHeX-Plugins repository using: `$ git clone https://github.com/Omni-KingZeno/PKHeX-Plugins.git`.
@@ -25,7 +36,7 @@ Use this build method only if the regular builds fail. The Azure Pipelines CI wi
 - Open the PKHeX-Plugins solution and right-click to `Restore NuGet Packages`.
 - Next, replace the most recent NuGet packages with the newly-built `PKHeX.Core.dll` files.
    - Copy the `PKHeX.Core.dll` file located in `PKHeX.Core\bin\Release\net10.0` to the following folder with the most recent date:
-       * `C:\Users\%USERNAME%\.nuget\packages\pkhex.core\YY.MM.DD\lib\net9.0`
+       * `C:\Users\%USERNAME%\.nuget\packages\pkhex.core\YY.MM.DD\lib\net10.0`
 - Right click the PKHeX-Plugins solution and `Rebuild All`. This should build the mod with the latest `PKHeX.Core` version so that it can be used with the latest commit of PKHeX.
 - The compiled DLLs will be in the same location as with the regular builds. 
 

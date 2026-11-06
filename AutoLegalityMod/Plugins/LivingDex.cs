@@ -9,6 +9,7 @@ using Microsoft.VisualBasic.Devices;
 using System.Threading.Tasks;
 using System.Threading;
 using AutoModPlugins.GUI;
+using System.Threading;
 
 namespace AutoModPlugins;
 
@@ -30,17 +31,14 @@ public class LivingDex : AutoModPlugin
         ctrl.Name = "Menu_LivingDex";
         modmenu.DropDownItems.Add(ctrl);
     }
-
+    public static CancellationTokenSource cts;
     private async void GenLivingDex(object? sender, EventArgs e)
     {
         var prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, $"Generate a Living Dex?");
         if (prompt != DialogResult.Yes)
             return;
         var sav = SaveFileEditor.SAV;
-        var t = new ALMStatusBar("Living Dex", sav.MaxSpeciesID)
-        {
-            Count = ModLogic.TrackingCount
-        };
+        var t = new ALMStatusBar("Living Dex", sav.MaxSpeciesID);
         t.Show();
 
         cts = new CancellationTokenSource();
@@ -82,6 +80,7 @@ public class LivingDex : AutoModPlugin
         if (cts.IsCancellationRequested || dex is null)
             return;
 
+        cts.Cancel();
         prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, "Overwrite any existing Pokémon in your boxes?");
         int generated = IngestToBoxes(sav, dex, extra, prompt == DialogResult.Yes);
         System.Diagnostics.Debug.WriteLine($"Generated Living Dex with {generated} entries.");

@@ -7,7 +7,7 @@ public partial class ALMStatusBar : Form
 {
     private int _count;
     private int _maxTasks;
-
+    public bool closedbyuser = true;
     public int Count
     {
         get => _count;

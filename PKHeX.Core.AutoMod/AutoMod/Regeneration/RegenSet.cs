@@ -43,7 +43,7 @@ public sealed class RegenSet
         }
 
         modified.Add($".MetLocation={pk.MetLocation}");
-        modified.Add($".MetDate={pk.MetDate:yyyMMdd}");
+        modified.Add($".MetDate={pk.MetDate:yyyyMMdd}");
         modified.Add($".MetLevel={pk.MetLevel}");
         if (pk is IFormArgument { FormArgument: not 0 } fa)
             modified.Add($".FormArgument={fa.FormArgument}");

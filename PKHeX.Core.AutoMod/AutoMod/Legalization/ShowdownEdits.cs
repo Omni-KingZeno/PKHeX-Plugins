@@ -51,7 +51,7 @@ public static class ShowdownEdits
         if (pk.Species == (ushort)Species.Toxtricity)
         {
             if (pk.Form == ToxtricityUtil.GetAmpLowKeyResult(val))
-                pk.Nature = val; // StatNature already set
+                pk.Nature = val; // StatAlignment already set
 
             if (pk.Format >= 8 && pk.StatAlignment != pk.Nature && pk.StatAlignment != Nature.Serious && (pk.StatAlignment > Nature.Quirky || (int)pk.StatAlignment % 6 == 0)) // Only Serious Mint for Neutral Natures
                 pk.StatAlignment = Nature.Serious;
@@ -151,7 +151,7 @@ public static class ShowdownEdits
             sv.WeightAbsolute = sv.CalcWeightAbsolute;
         }
 
-        // Don't allow invalid Toxtricity nature, set random Nature first and then StatNature later
+        // Don't allow invalid Toxtricity nature, set random Nature first and then StatAlignment later
         if (pk.Species == (int)Species.Toxtricity)
         {
             while (true)
