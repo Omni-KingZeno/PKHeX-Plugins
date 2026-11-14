@@ -304,21 +304,24 @@ public static class ShowdownEdits
             Span<ushort> suggmoves = stackalloc ushort[4];
             la.GetSuggestedCurrentMoves(suggmoves);
             ushort[] movesArr = [.. set.Moves];
-            int srcIndex = 0;
+            int e = 0, s = 0;
+
             for (int i = 0; i < movesArr.Length; i++)
             {
-                if (movesArr[i] == 0)
-                {
-                    // Skip any source values already in target
-                    while (srcIndex < suggmoves.Length && movesArr.Contains(suggmoves[srcIndex]))
-                        srcIndex++;
+                if (movesArr[i] != 0)
+                    continue;
 
-                    if (srcIndex < suggmoves.Length)
-                        movesArr[i] = suggmoves[srcIndex];
-                }
+                while (e < pk.Moves.Length && (pk.Moves[e] == 0 || movesArr.Contains(pk.Moves[e])))
+                    e++;
+                if (e < pk.Moves.Length) { movesArr[i] = pk.Moves[e++]; continue; }
+
+                while (s < suggmoves.Length && movesArr.Contains(suggmoves[s]))
+                    s++;
+                if (s < suggmoves.Length)
+                    movesArr[i] = suggmoves[s++];
             }
             pk.SetMoves(movesArr, Legal.IsPPUpAvailable(pk));
-
+            la = new LegalityAnalysis(pk);
         }
         // Remove invalid encounter moves (eg. Kyurem Encounter -> Requested Kyurem black)
         if (set.Moves[0] == 0 && la.Info.Moves.Any(z => z.Judgement == Severity.Invalid))
