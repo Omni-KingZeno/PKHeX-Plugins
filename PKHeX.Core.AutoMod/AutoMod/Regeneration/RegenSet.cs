@@ -156,7 +156,7 @@ public sealed class RegenSet
     private static string ConvertKey(string key) => key switch
     {
         "Height" => "HeightScalar",
-        "HyperTrained" => "HyperTrainFlags",
+        "HyperTrained" or "Hypertrained" => "HyperTrainFlags",
         "Size" => "Scale",
         "Weight" => "WeightScalar",
         "Mark" => "RibbonMark",

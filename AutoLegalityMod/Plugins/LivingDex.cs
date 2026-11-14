@@ -31,7 +31,7 @@ public class LivingDex : AutoModPlugin
         ctrl.Name = "Menu_LivingDex";
         modmenu.DropDownItems.Add(ctrl);
     }
-    public static CancellationTokenSource cts;
+
     private async void GenLivingDex(object? sender, EventArgs e)
     {
         var prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, $"Generate a Living Dex?");
