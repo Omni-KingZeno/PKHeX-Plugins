@@ -12,9 +12,7 @@ https://github.com/santacrab2/PKHeX-Plugins/wiki/Installing-PKHeX-Plugins
 ## Support Server
 Please refer to the [Wiki](https://github.com/santacrab2/PKHeX-Plugins/wiki) first for usage information and help first, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
 
-[<img src="https://discord.com/api/guilds/872587205787394119/widget.png?style=banner2">](https://discord.com/invite/vxT5sSHvvn) <br>
-**Website with Links to downloads for this and other projects by Santacrab**
-[The Sea Tavern's website](https://piplup.net)
+[<img src="https://canary.discordapp.com/api/guilds/1581074858270523495/widget.png?style=banner2">](https://discord.gg/56cWRKEAX3)
 
 ## Building  (Developers Only)
 This project requires an IDE that supports compiling .NET based code, such as Visual Studio 2026, and the [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
