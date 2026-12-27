@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - Zen
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: windows-2022
@@ -15,6 +20,20 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+    
+    - name: Read version from Directory.Build.props
+      id: version
+      shell: pwsh
+      run: |
+        [xml]$props = Get-Content -Path "${{ github.workspace }}\Directory.Build.props"
+        $node = $props.SelectSingleNode('/Project/PropertyGroup/Version')
+        $version = if ($node) { $node.InnerText.Trim() } else { '' }
+        if ([string]::IsNullOrWhiteSpace($version)) {
+          Write-Error "Could not read <Version> from Directory.Build.props"
+          exit 1
+        }
+        Write-Host "Detected version: $version"
+        "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
     
     - name: Setup .NET 10.0
       uses: actions/setup-dotnet@v4
@@ -69,3 +88,47 @@ jobs:
       with:
         name: PKHeX-Plugins
         path: bin/
+    
+    - name: Package release archive
+      shell: pwsh
+      run: |
+        Compress-Archive -Path "${{ github.workspace }}\bin\*" -DestinationPath "${{ github.workspace }}\PKHeX-Plugins.zip" -Force
+    
+    - name: Publish or update GitHub Release
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $version = "${{ steps.version.outputs.version }}"
+        $repo = "${{ github.repository }}"
+        $zipPath = "${{ github.workspace }}\PKHeX-Plugins.zip"
+
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        $PSNativeCommandUseErrorActionPreference = $false
+        $releaseJson = gh release view $version --repo $repo --json isDraft 2>$null
+        $releaseExists = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = $prevPref
+
+        if ($releaseExists) {
+          Write-Host "Release $version already exists. Updating release assets..."
+          gh release upload $version $zipPath --clobber --repo $repo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $releaseInfo = $releaseJson | ConvertFrom-Json
+          if ($releaseInfo.isDraft) {
+            Write-Host "Publishing existing draft release $version..."
+            gh release edit $version --draft=false --latest --repo $repo
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+        } else {
+          Write-Host "Creating new published release $version..."
+          gh release create $version $zipPath `
+            --title "$version" `
+            --target "${{ github.sha }}" `
+            --generate-notes `
+            --latest `
+            --repo $repo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
