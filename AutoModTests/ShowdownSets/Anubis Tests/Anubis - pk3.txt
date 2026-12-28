@@ -45,8 +45,6 @@ Shiny: Yes
 Relaxed Nature
 ~=Version=E
 .Version=3
-- Ice Ball
-- Splash
 - Haze
 - Mist
 
@@ -78,7 +76,6 @@ Adamant Nature
 - Encore
 - Smelling Salts
 - Counter
-- Rolling Kick
 
 Geodude (F)
 IVs: 19 HP / 19 Atk / 3 Def / 0 SpA / 25 SpD / 12 Spe
@@ -104,7 +101,6 @@ Timid Nature
 .Version=3
 - Perish Song
 - Psywave
-- Haze
 - Grudge
 
 Drowzee (M)
@@ -116,7 +112,6 @@ Jolly Nature
 ~=Version=E
 .Version=3
 - Barrier
-- Assist
 - Role Play
 - Fire Punch
 
@@ -156,7 +151,6 @@ Timid Nature
 ~=Version=E
 .Version=3
 - Future Sight
-- Fake Out
 - Trick
 - Hypnosis
 
@@ -490,7 +484,6 @@ Adamant Nature
 - Rapid Spin
 - High Jump Kick
 - Mach Punch
-- Helping Hand
 
 Elekid (F)
 Ability: Static
@@ -501,7 +494,6 @@ Naive Nature
 .Version=3
 - Cross Chop
 - Rolling Kick
-- Barrier
 - Karate Chop
 
 Magby (F)
@@ -514,7 +506,6 @@ Timid Nature
 .Version=3
 - Cross Chop
 - Mega Punch
-- Barrier
 - Screech
 
 Miltank (F) @ Moomoo Milk
@@ -757,7 +748,6 @@ Adamant Nature
 ~=Version=E
 .Version=3
 - Cross Chop
-- Helping Hand
 - Dynamic Punch
 - Counter
 
@@ -794,7 +784,6 @@ Jolly Nature
 ~=Version=E
 .Version=3
 - Fake Out
-- Baton Pass
 - Dynamic Punch
 - Foresight
 

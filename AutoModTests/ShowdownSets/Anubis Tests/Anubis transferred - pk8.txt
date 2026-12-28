@@ -59,8 +59,8 @@ Hasty Nature
 Ball: Cherish Ball
 Language: Japanese
 ~=Location=40059
-~=Version=B2W2
-.Version=23
+~=Version=BW
+.Version=21
 - Extreme Speed
 - Thunderbolt
 - Grass Knot

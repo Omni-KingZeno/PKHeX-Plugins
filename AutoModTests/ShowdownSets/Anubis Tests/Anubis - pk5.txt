@@ -608,7 +608,7 @@ Ability: Technician
 Level: 50
 Jolly Nature
 Ball: Cherish Ball
-Language: Japanese
+Language: English
 ~=Location=40039
 ~=Version=BW
 .Version=21
@@ -1760,7 +1760,6 @@ Timid Nature
 - Encore
 - Worry Seed
 - Memento
-- Switcheroo
 
 Whimsicott (F) @ Cheri Berry
 IVs: 0 Atk

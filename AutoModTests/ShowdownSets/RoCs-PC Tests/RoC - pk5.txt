@@ -6865,8 +6865,8 @@ Level: 15
 Adamant Nature
 Ball: Cherish Ball
 ~=Location=40069
-~=Version=BW
-.Version=21
+~=Version=B2W2
+.Version=23
 - Techno Blast
 - Magnet Bomb
 - Solar Beam

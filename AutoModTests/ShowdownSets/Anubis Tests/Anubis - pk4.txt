@@ -57,7 +57,6 @@ Jolly Nature
 .Version=8
 - Pursuit
 - Whirlwind
-- Curse
 - Steel Wing
 
 Articuno
@@ -206,7 +205,6 @@ Bold Nature
 ~=Version=HGSS
 .Version=8
 - Brave Bird
-- Curse
 - Whirlwind
 - Assurance
 

@@ -5321,7 +5321,7 @@ IVs: 3 Atk / 12 SpA / 6 Spe
 - String Shot
 - Tackle
 
-Scatterbug (F)
+Scatterbug-Meadow (F)
 Ability: Shield Dust
 Level: 14
 EVs: 3 HP / 23 Atk / 5 Def / 17 SpA / 3 SpD / 39 Spe
