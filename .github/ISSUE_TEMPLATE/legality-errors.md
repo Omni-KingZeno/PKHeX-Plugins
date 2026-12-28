@@ -22,3 +22,7 @@ If applicable, add screenshots of Plugin Settings help explain your problem.
 
 **Additional context**
 Add any other context about the problem here.
+- AutoModPlugins version:
+- PKHeX version:
+- Save game version:
+- Simplified batch commands or encounter filters used (if any):

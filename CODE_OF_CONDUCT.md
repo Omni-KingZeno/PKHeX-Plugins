@@ -10,4 +10,4 @@ In addition to the above clause in the Code of Conduct, the following clauses mu
 - Individual characteristics, including but not limited to, body, sex, sexual preference, race, language, religion, nationality, or political preferences are irrelevant in the scope of the project and will not be taken into account concerning your value or that of your contribution to the project. ([Code of Merit](https://codeofmerit.org/code/) Clause 8)
 - If something is illegal outside the scope of the project, it is illegal in the scope of the project. This Code of Merit does not take precedence over governing law. ([Code of Merit](https://codeofmerit.org/code/) Clause 11)
 - Participation on the project equates to agreement of this modified code of conduct.
-- GitHub users: @architdate, @kwsch and @Lusamine are the only ones allowed to grant users who violate this Code of Conduct an exemption based on the situation and/or their own discretion.
+- GitHub user @Omni-KingZeno is the maintainer for this fork and is responsible for granting exemptions based on the situation and/or discretion (originally @architdate, @kwsch, and @Lusamine in upstream).

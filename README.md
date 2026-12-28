@@ -7,10 +7,36 @@ The original project is owned by [@architdate](https://github.com/architdate) (D
 
 ## Installation and Usage
 If you are trying to install the plugin, follow these instructions on the Wiki. The Wiki also documents other features of the program.
-https://github.com/santacrab2/PKHeX-Plugins/wiki/Installing-PKHeX-Plugins
+https://github.com/Omni-KingZeno/PKHeX-Plugins/wiki/Installing-PKHeX-Plugins
+
+Prebuilt releases for this fork are automatically published from the `Zen` branch on [GitHub Releases](https://github.com/Omni-KingZeno/PKHeX-Plugins/releases).
+
+## Fork Features & Enhancements
+This fork builds on upstream `PKHeX-Plugins` with the following additions and fixes on the `Zen` branch:
+
+### Simplified Batch Commands
+- Write batch instructions using natural `Key: Value` syntax (spaces allowed in keys, e.g. `Relearn Moves:`).
+- Built-in key aliases: `Height` (`HeightScalar`), `Weight` (`WeightScalar`), `Size` (`Scale`), `HyperTrained` (`HyperTrainFlags`), `Mark` (`RibbonMark`), and `Sweet` (`FormArgument`).
+- Value shorthands: `All` (`$suggestAll`), `None` (`$suggestNone`), `Suggest` (`$suggest`), `Yes`/`No` (mapped to `1`/`0` for `HyperTrainFlags` and `true`/`false` otherwise), Alcremie sweet names (`strawberry`, `berry`, `love`, `star`, `clover`, `flower`, `ribbon`), and size/scalar labels (`XXXS`–`XXXL`, using SV-specific ranges for `Scale`).
+- Exported set summaries include `Egg: Yes` when generating egg templates.
+
+### Expanded Living Dex Suite
+- **Generate Living Egg Dex**: Dedicated menu item (`Tools > Auto Legality Mod`) supporting both `IncludeForms` and `IncludeGenderVariants`.
+- **`IncludeGenderVariants` setting**: Plugin Settings toggle for Living Dex, Transfer Living Dex, and Living Egg Dex covering all 98 species with non-form visual gender differences (including form-aware Hisuian Sneasel).
+- **Transfer Living Dex improvements**: Validates destination `TransferVersion` before running and verifies generated form availability in both source and destination games.
+- **Live Progress Bar & Cancellation (`ALMStatusBar`)**: Displays progress against the exact in-game (or transferable) species count with an atomic counter and supports canceling mid-generation via `CancellationToken` without spurious cancel prompts on completion.
+
+### Legality, Generation & Quality-of-Life Improvements
+- Ability availability validation during Showdown set legality analysis.
+- Support for HOME-remapped SWSH met location filters (`~=Location=59994..60000`) during encounter filtering.
+- `Pumpkaboo`/`Gourgeist` `Super`/`Jumbo` form preservation across Gen 6–9a, Gen 3/4 `PID-Nature` preservation, and Gen 2 gender/shiny preservation.
+- Thread-safe `RegenSet` construction and `SetRaidShiny` loop guard (prevents hangs on `Shiny.Never`).
+- Legends: Z-A (`Gen9a`) encounter-move and partial moveset handling (with pre-HOME ZA form restrictions removed).
+- **`SimpleHexEditor`**: `Ctrl+Click` on **Update** writes bytes live without closing the dialog (guarded against null bot / zero address).
+- **Automated Releases**: Pushes to `Zen` automatically build and publish/update GitHub Releases using `<Version>` in `Directory.Build.props`.
 
 ## Support Server
-Please refer to the [Wiki](https://github.com/santacrab2/PKHeX-Plugins/wiki) first for usage information and help first, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
+Please refer to the [Wiki](https://github.com/Omni-KingZeno/PKHeX-Plugins/wiki) first for usage information and help, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
 
 [<img src="https://canary.discordapp.com/api/guilds/1581074858270523495/widget.png?style=banner2">](https://discord.gg/56cWRKEAX3)
 
@@ -20,16 +46,17 @@ This project requires an IDE that supports compiling .NET based code, such as Vi
 **Regular Builds**  
 Regular builds will usually succeed unless there are changes that are incompatible with the NuGet [PKHeX.Core](https://www.nuget.org/packages/PKHeX.Core) package dependency specified in the `.csproj` files of the projects. If building fails, use the bleeding edge method instead.
 
-- Clone the PKHeX-Plugins repository using: `$ git clone https://github.com/Omni-KingZeno/PKHeX-Plugins.git`.
+- Clone the PKHeX-Plugins repository using: `$ git clone -b Zen https://github.com/Omni-KingZeno/PKHeX-Plugins.git`.
 - Right-click on the solution and click `Rebuild All`.
 - These DLLs should be placed into a `plugins` directory where the PKHeX executable is.
-   - The compiled DLL `AutoModPlugins.dll` for AutoLegality will be in the `AutoLegalityMod\bin\Release\net9.0-windows` directory.
+   - The compiled DLL `AutoModPlugins.dll` for AutoLegality will be in the `AutoLegalityMod\bin\Release\net10.0-windows` directory.
 
 **Bleeding Edge Builds**  
-Nightly Link for Development Build: [PKHeX-Plugins.zip](https://nightly.link/santacrab2/PKHeX-Plugins/workflows/build/cherrytree/PKHeX-Plugins.zip)
+This fork's automated `Zen` builds: [GitHub Releases](https://github.com/Omni-KingZeno/PKHeX-Plugins/releases)  
+Upstream `cherrytree` nightly build: [PKHeX-Plugins.zip](https://nightly.link/santacrab2/PKHeX-Plugins/workflows/build/cherrytree/PKHeX-Plugins.zip)
 
 - Clone the PKHeX repository using: `$ git clone https://github.com/kwsch/PKHeX.git`.
-- Clone the PKHeX-Plugins repository using: `$ git clone https://github.com/Omni-KingZeno/PKHeX-Plugins.git`.
+- Clone the PKHeX-Plugins repository using: `$ git clone -b Zen https://github.com/Omni-KingZeno/PKHeX-Plugins.git`.
 - Open the PKHeX solution, change your environment to `Release`, right-click on the `PKHeX.Core` project, and click `Rebuild` to build the project.
 - Open the PKHeX-Plugins solution and right-click to `Restore NuGet Packages`.
 - Next, replace the most recent NuGet packages with the newly-built `PKHeX.Core.dll` files.
@@ -58,7 +85,7 @@ Please ensure you run the unit tests prior to submitting a pull request to the r
 
 **Credit must be given where due...**
 - [@kwsch](https://github.com/kwsch) for providing the IPlugin interface in PKHeX, which allows loading of this project's Plugin DLL files. Also for the support provided in the support server.
-- [@architdate](https://github.com/architdate) for the creation of the orginal repository and maintaining it for many years.
+- [@architdate](https://github.com/architdate) for the creation of the original repository and maintaining it for many years.
 - [@santacrab2](https://github.com/santacrab2) for maintaining a functional fork up to date with the latest PKHeX repository.
 - [@berichan](https://github.com/berichan) for adding USB-Botbase support to LiveHeX.
 - [@soopercool101](https://github.com/soopercool101) for many improvements to Smogon StrategyDex imports and various other fixes.
@@ -78,5 +105,5 @@ Please ensure you run the unit tests prior to submitting a pull request to the r
 - And all the countless users who have helped improve this project with ideas and suggestions!
   
 <div align="center">
-  <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgithub.com%2FOmni-KingZeno%2FPKHeX-Plugins&label=VIews&icon=github&color=%236f42c1&message=&style=flat&tz=US%2FEastern">
+  <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgithub.com%2FOmni-KingZeno%2FPKHeX-Plugins&label=Views&icon=github&color=%236f42c1&message=&style=flat&tz=US%2FEastern">
 </div>
