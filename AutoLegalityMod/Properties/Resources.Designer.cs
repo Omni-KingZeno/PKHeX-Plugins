@@ -342,6 +342,16 @@ namespace AutoModPlugins.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap livingeggdex {
+            get {
+                object obj = ResourceManager.GetObject("livingeggdex", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap menuautolegality {
             get {
                 object obj = ResourceManager.GetObject("menuautolegality", resourceCulture);
@@ -385,6 +395,16 @@ namespace AutoModPlugins.Properties {
         internal static System.Drawing.Bitmap smogongenner {
             get {
                 object obj = ResourceManager.GetObject("smogongenner", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap transferdex {
+            get {
+                object obj = ResourceManager.GetObject("transferdex", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

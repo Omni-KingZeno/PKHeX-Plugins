@@ -22,7 +22,7 @@ public class TransferLivingDex : AutoModPlugin
     {
         var ctrl = new ToolStripMenuItem(Name)
         {
-            Image = Resources.livingdex,
+            Image = WinFormsUtil.GetIconForTheme(Resources.transferdex, Application.IsDarkModeEnabled),
             ShortcutKeys = Keys.Alt | Keys.T,
         };
         ctrl.Click += GenTLivingDex;

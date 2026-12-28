@@ -22,7 +22,7 @@ public class LivingEggDex : AutoModPlugin
     {
         var ctrl = new ToolStripMenuItem(Name)
         {
-            Image = Resources.livingdex,
+            Image = WinFormsUtil.GetIconForTheme(Resources.livingeggdex, Application.IsDarkModeEnabled),
             ShortcutKeys = Keys.Alt | Keys.E,
         };
         ctrl.Click += GenLivingEggDex;
