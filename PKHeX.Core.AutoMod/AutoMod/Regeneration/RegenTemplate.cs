@@ -69,7 +69,7 @@ public sealed class RegenTemplate : IBattleTemplate
         var shiny = Shiny ? Core.Shiny.Always : Core.Shiny.Never;
         if (set.InvalidLines.Count == 0)
         {
-            Regen.Extra.ShinyType = shiny;
+            Regen = new RegenSet([], gen, shiny);
             return;
         }
 

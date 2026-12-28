@@ -598,7 +598,8 @@ public static class APILegality
         pk.SetPlusFlags();
         pk.SetHyperTrainingFlags(set, enc, criteria);
         pk.SetEncryptionConstant(enc);
-        pk.SetShinyBoolean(set.Shiny, enc, regen.Extra.ShinyType, pidiv.Type, criteria);
+        var shinyType = set.Shiny && regen.Extra.ShinyType == Shiny.Never ? Shiny.Always : regen.Extra.ShinyType;
+        pk.SetShinyBoolean(set.Shiny, enc, shinyType, pidiv.Type, criteria);
         pk.FixGender(set);
 
         // Final tweaks

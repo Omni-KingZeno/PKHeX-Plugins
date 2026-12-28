@@ -197,4 +197,31 @@ public static class FeatureTests
         APILegality.EnableDevMode = set_dev;
         APILegality.LatestAllowedVersion = set_allowed;
     }
+
+    [Fact]
+    public static void RegenTemplateDoesNotMutateDefault()
+    {
+        var shiny = new RegenTemplate(new ShowdownSet("Polteageist-Antique\nShiny: Yes"));
+        var nonShiny = new RegenTemplate(new ShowdownSet("Magikarp"));
+
+        ReferenceEquals(shiny.Regen, RegenSet.Default).Should().BeFalse();
+        ReferenceEquals(nonShiny.Regen, RegenSet.Default).Should().BeFalse();
+        shiny.Regen.Extra.ShinyType.Should().Be(Shiny.Always);
+        nonShiny.Regen.Extra.ShinyType.Should().Be(Shiny.Never);
+        RegenSet.Default.Extra.ShinyType.Should().Be(Shiny.Never);
+    }
+
+    [Fact]
+    public static void SetRaidShinyDoesNotHangOnNever()
+    {
+        var pk = new PK8 { Species = (ushort)Species.Polteageist, Form = 1, TID16 = 54321, SID16 = 12345 };
+        pk.SetUnshiny();
+
+        pk.SetRaidShiny(Shiny.Never);
+        pk.IsShiny.Should().BeFalse();
+
+        pk.SetRaidShiny(Shiny.Always);
+        pk.IsShiny.Should().BeTrue();
+        pk.ShinyXor.Should().BeLessThan(2);
+    }
 }

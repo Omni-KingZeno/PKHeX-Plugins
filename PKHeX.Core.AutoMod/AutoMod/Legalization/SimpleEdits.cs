@@ -227,7 +227,7 @@ public static class SimpleEdits
     /// <param name="shiny">The shiny type to set.</param>
     public static void SetRaidShiny(this PKM pk, Shiny shiny)
     {
-        if (pk.IsShiny)
+        if (pk.IsShiny || shiny == Shiny.Never)
             return;
 
         while (true)
@@ -237,7 +237,13 @@ public static class SimpleEdits
                 return;
 
             var xor = pk.ShinyXor;
-            if ((shiny == Shiny.AlwaysStar && xor == 1) || (shiny == Shiny.AlwaysSquare && xor == 0) || ((shiny is Shiny.Always or Shiny.Random) && xor < 2)) // allow xor1 and xor0 for den shinies
+            var valid = shiny switch
+            {
+                Shiny.AlwaysStar => xor == 1,
+                Shiny.AlwaysSquare => xor == 0,
+                _ => xor < 2, // allow xor1 and xor0 for den shinies
+            };
+            if (valid)
                 return;
         }
     }
