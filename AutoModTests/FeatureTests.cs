@@ -74,7 +74,9 @@ public static class FeatureTests
     {
         const string set = "Magikarp\nLanguage: English";
         var dev = APILegality.EnableDevMode;
+        var priority = APILegality.GameVersionPriority;
         APILegality.EnableDevMode = true;
+        APILegality.GameVersionPriority = GameVersionPriorityType.NativeOnly;
 
         try
         {
@@ -101,16 +103,16 @@ public static class FeatureTests
             };
             TrainerSettings.Register(sti);
 
-            // When we generate, our Extra instruction should force it to be generated as Japanese.
+            // When we generate, our Extra instruction should force it to be generated as English.
             var almres = tr.GetLegalFromSet(showdown);
             var pk = almres.Created;
             pk.Language.Should().Be((int)LanguageID.English);
             pk.OriginalTrainerName.Should().Be(sti.OT);
-
-            TrainerSettings.Clear();
         }
         finally
         {
+            TrainerSettings.Clear();
+            APILegality.GameVersionPriority = priority;
             APILegality.EnableDevMode = dev;
         }
     }
@@ -120,7 +122,9 @@ public static class FeatureTests
     {
         const string set = "Magikarp\nLanguage: Japanese";
         var dev = APILegality.EnableDevMode;
+        var priority = APILegality.GameVersionPriority;
         APILegality.EnableDevMode = true;
+        APILegality.GameVersionPriority = GameVersionPriorityType.NativeOnly;
 
         try
         {
@@ -152,11 +156,11 @@ public static class FeatureTests
             var pk = almres.Created;
             pk.Language.Should().Be((int)LanguageID.Japanese);
             pk.OriginalTrainerName.Should().Be(sti.OT);
-
-            TrainerSettings.Clear();
         }
         finally
         {
+            TrainerSettings.Clear();
+            APILegality.GameVersionPriority = priority;
             APILegality.EnableDevMode = dev;
         }
     }

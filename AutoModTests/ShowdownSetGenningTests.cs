@@ -23,18 +23,25 @@ public static class ShowdownSetGenningTests
         var dev = APILegality.EnableDevMode;
         APILegality.EnableDevMode = true;
 
-        var sav = BlankSaveFile.Get(game, "ALM");
-        TrainerSettings.Register(sav);
+        try
+        {
+            var sav = BlankSaveFile.Get(game, "ALM");
+            TrainerSettings.Register(sav);
 
-        var trainer = TrainerSettings.GetSavedTrainerData(game);
-        RecentTrainerCache.SetRecentTrainer(trainer);
+            var trainer = TrainerSettings.GetSavedTrainerData(game);
+            RecentTrainerCache.SetRecentTrainer(trainer);
 
-        var set = new ShowdownSet(txt);
-        var almres = sav.GetLegalFromSet(set);
-        APILegality.EnableDevMode = dev;
+            var set = new ShowdownSet(txt);
+            var almres = sav.GetLegalFromSet(set);
 
-        var la = new LegalityAnalysis(almres.Created);
-        la.Valid.Should().BeTrue();
+            var la = new LegalityAnalysis(almres.Created);
+            la.Valid.Should().BeTrue();
+        }
+        finally
+        {
+            TrainerSettings.Clear();
+            APILegality.EnableDevMode = dev;
+        }
     }
 
     private const string Darkrai =

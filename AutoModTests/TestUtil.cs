@@ -2,6 +2,9 @@
 using PKHeX.Core;
 using PKHeX.Core.AutoMod;
 using System.Threading;
+using Xunit;
+
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace AutoModTests;
 
