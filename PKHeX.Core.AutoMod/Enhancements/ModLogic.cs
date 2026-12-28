@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -64,14 +65,15 @@ public static class ModLogic
     /// <param name="personal">Personal table containing species and form data.</param>
     /// <param name="cfg">Configuration specifying living dex options.</param>
     /// <returns>Consumable list of newly generated <see cref="PKM"/> data.</returns>
-    public static IEnumerable<PKM> GenerateLivingDex(this ITrainerInfo sav, IPersonalTable personal, LivingDexConfig cfg)
+    public static IEnumerable<PKM> GenerateLivingDex(this ITrainerInfo sav, IPersonalTable personal, LivingDexConfig cfg, CancellationToken token = default)
     {
         var pklist = new ConcurrentBag<PKM>();
         var tr = APILegality.UseTrainerData ? TrainerSettings.GetSavedTrainerData(sav.Version) : sav;
         var context = sav.Context;
         var generation = sav.Generation;
         TrackingCount = 0;
-        Parallel.For(1, personal.MaxSpeciesID + 1, id => //parallel For's end is exclusive
+        var options = new ParallelOptions { CancellationToken = token };
+        Parallel.For(1, personal.MaxSpeciesID + 1, options, id => //parallel For's end is exclusive
         {
             var s = (ushort)id;
             if (!personal.IsSpeciesInGame(s))
@@ -128,12 +130,17 @@ public static class ModLogic
                 if (!cfg.IncludeForms)
                     break;
             }
-            TrackingCount++;
+            Interlocked.Increment(ref _trackingCount);
         });
         return pklist.OrderBy(z => z.Species);
     }
 
-    public static int TrackingCount { get; set; }
+    private static int _trackingCount;
+    public static int TrackingCount
+    {
+        get => Volatile.Read(ref _trackingCount);
+        set => Volatile.Write(ref _trackingCount, value);
+    }
     /// <summary>
     /// Generates a living dex for transfer between games, considering both source and destination game restrictions.
     /// </summary>
@@ -147,7 +154,7 @@ public static class ModLogic
     /// <param name="src">The source trainer information.</param>
     /// <param name="cfg">The living dex configuration specifying transfer options.</param>
     /// <returns>An enumerable of generated <see cref="PKM"/> objects valid for transfer.</returns>
-    public static IEnumerable<PKM> GenerateTransferLivingDex(this ITrainerInfo src, LivingDexConfig cfg)
+    public static IEnumerable<PKM> GenerateTransferLivingDex(this ITrainerInfo src, LivingDexConfig cfg, CancellationToken token = default)
     {
         var srcPersonal = GameData.GetPersonal(src.Version);
 
@@ -159,7 +166,8 @@ public static class ModLogic
         ConcurrentBag<PKM> pklist = [];
         var tr = APILegality.UseTrainerData ? TrainerSettings.GetSavedTrainerData(src.Version, lang: (LanguageID)src.Language) : src;
         TrackingCount = 0;
-        Parallel.For(1, srcPersonal.MaxSpeciesID + 1, id => //parallel For's end is exclusive
+        var options = new ParallelOptions { CancellationToken = token };
+        Parallel.For(1, srcPersonal.MaxSpeciesID + 1, options, id => //parallel For's end is exclusive
         {
             var s = (ushort)id;
             if (!srcPersonal.IsSpeciesInGame(s))
@@ -203,7 +211,7 @@ public static class ModLogic
                 if (!cfg.IncludeForms)
                     break;
             }
-            TrackingCount++;
+            Interlocked.Increment(ref _trackingCount);
         });
         return pklist.OrderBy(z => z.Species);
     }
@@ -620,13 +628,14 @@ public static class ModLogic
     /// <param name="personal">Personal table containing species data.</param>
     /// <param name="cfg">Configuration specifying living dex options.</param>
     /// <returns>An enumerable of generated <see cref="PKM"/> egg objects.</returns>
-    public static IEnumerable<PKM> GenerateLivingEggDex(this ITrainerInfo sav, IPersonalTable personal, LivingDexConfig cfg)
+    public static IEnumerable<PKM> GenerateLivingEggDex(this ITrainerInfo sav, IPersonalTable personal, LivingDexConfig cfg, CancellationToken token = default)
     {
         var pklist = new ConcurrentBag<PKM>();
         var tr = APILegality.UseTrainerData ? TrainerSettings.GetSavedTrainerData(sav.Version) : sav;
         var str = GameInfo.Strings;
         TrackingCount = 0;
-        Parallel.For(1, personal.MaxSpeciesID + 1, id => //parallel For's end is exclusive
+        var options = new ParallelOptions { CancellationToken = token };
+        Parallel.For(1, personal.MaxSpeciesID + 1, options, id => //parallel For's end is exclusive
         {
             var s = (ushort)id;
             if (!personal.IsSpeciesInGame(s))
@@ -667,7 +676,7 @@ public static class ModLogic
                 if (!cfg.IncludeForms)
                     break;
             }
-            TrackingCount++;
+            Interlocked.Increment(ref _trackingCount);
         });
         return pklist.OrderBy(z => z.Species);
     }

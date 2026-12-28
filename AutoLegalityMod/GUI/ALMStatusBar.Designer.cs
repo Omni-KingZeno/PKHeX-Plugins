@@ -55,7 +55,7 @@
             ClientSize = new System.Drawing.Size(325, 84);
             Controls.Add(L_status);
             Controls.Add(pb_status);
-            FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             Name = "ALMStatusBar";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

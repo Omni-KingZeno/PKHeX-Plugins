@@ -155,8 +155,8 @@ public static class GenderVariantTests
             var rdTrainer = new SimpleTrainerInfo(RD) { OT = "ALMUT" };
             var rdPersonal = GameData.GetPersonal(RD);
             RecentTrainerCache.SetRecentTrainer(rdTrainer);
-            var rdBase = rdTrainer.GenerateLivingDex(rdPersonal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false }).ToArray();
-            var rdVar = rdTrainer.GenerateLivingDex(rdPersonal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = true }).ToArray();
+            var rdBase = rdTrainer.GenerateLivingDex(rdPersonal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false }, token: TestContext.Current.CancellationToken).ToArray();
+            var rdVar = rdTrainer.GenerateLivingDex(rdPersonal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = true }, token: TestContext.Current.CancellationToken).ToArray();
             rdVar.Length.Should().Be(rdBase.Length);
             rdVar.Select(x => x.Species).Distinct().Count().Should().Be(rdVar.Length);
 
@@ -166,8 +166,8 @@ public static class GenderVariantTests
             RecentTrainerCache.SetRecentTrainer(plaTrainer);
             var plaBaseCfg = new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false };
             var plaVarCfg = new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = true };
-            var plaBase = plaTrainer.GenerateLivingDex(plaPersonal, plaBaseCfg).ToArray();
-            var plaVar = plaTrainer.GenerateLivingDex(plaPersonal, plaVarCfg).ToArray();
+            var plaBase = plaTrainer.GenerateLivingDex(plaPersonal, plaBaseCfg, token: TestContext.Current.CancellationToken).ToArray();
+            var plaVar = plaTrainer.GenerateLivingDex(plaPersonal, plaVarCfg, token: TestContext.Current.CancellationToken).ToArray();
             plaVar.Length.Should().BeGreaterThan(plaBase.Length);
 
             foreach (var (species, form) in new[]
@@ -189,7 +189,7 @@ public static class GenderVariantTests
 
             // PLA: IncludeForms = true, IncludeGenderVariants = true -> both Johtonian (0) and Hisuian (1) Sneasel have M & F
             var plaFormsVarCfg = new LivingDexConfig { IncludeForms = true, IncludeGenderVariants = true };
-            var plaFormsVar = plaTrainer.GenerateLivingDex(plaPersonal, plaFormsVarCfg).ToArray();
+            var plaFormsVar = plaTrainer.GenerateLivingDex(plaPersonal, plaFormsVarCfg, token: TestContext.Current.CancellationToken).ToArray();
             for (byte f = 0; f <= 1; f++)
             {
                 plaFormsVar.Where(x => x.Species == (ushort)Species.Sneasel && x.Form == f)
@@ -200,15 +200,15 @@ public static class GenderVariantTests
             // TransferLivingDex: RD -> C (Gen 1 source) should not duplicate
             var rdSav = BlankSaveFile.Get(RD, "ALMUT");
             RecentTrainerCache.SetRecentTrainer(rdSav);
-            var rdToCBase = rdSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = C, IncludeForms = false, IncludeGenderVariants = false }).ToArray();
-            var rdToCVar = rdSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = C, IncludeForms = false, IncludeGenderVariants = true }).ToArray();
+            var rdToCBase = rdSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = C, IncludeForms = false, IncludeGenderVariants = false }, token: TestContext.Current.CancellationToken).ToArray();
+            var rdToCVar = rdSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = C, IncludeForms = false, IncludeGenderVariants = true }, token: TestContext.Current.CancellationToken).ToArray();
             rdToCVar.Length.Should().Be(rdToCBase.Length);
 
             // TransferLivingDex: PLA -> SL
             var plaSav = BlankSaveFile.Get(PLA, "ALMUT");
             RecentTrainerCache.SetRecentTrainer(plaSav);
-            var plaToSlBase = plaSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = SL, IncludeForms = true, IncludeGenderVariants = false }).ToArray();
-            var plaToSlVar = plaSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = SL, IncludeForms = true, IncludeGenderVariants = true }).ToArray();
+            var plaToSlBase = plaSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = SL, IncludeForms = true, IncludeGenderVariants = false }, token: TestContext.Current.CancellationToken).ToArray();
+            var plaToSlVar = plaSav.GenerateTransferLivingDex(new LivingDexConfig { TransferVersion = SL, IncludeForms = true, IncludeGenderVariants = true }, token: TestContext.Current.CancellationToken).ToArray();
             plaToSlVar.Length.Should().BeGreaterThan(plaToSlBase.Length);
 
             foreach (var (species, form) in new[]
@@ -254,8 +254,8 @@ public static class GenderVariantTests
             var personal = GameData.GetPersonal(C);
             RecentTrainerCache.SetRecentTrainer(trainer);
 
-            var baseEggs = trainer.GenerateLivingEggDex(personal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false }).ToArray();
-            var varEggs = trainer.GenerateLivingEggDex(personal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = true }).ToArray();
+            var baseEggs = trainer.GenerateLivingEggDex(personal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false }, token: TestContext.Current.CancellationToken).ToArray();
+            var varEggs = trainer.GenerateLivingEggDex(personal, new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = true }, token: TestContext.Current.CancellationToken).ToArray();
 
             varEggs.Length.Should().BeGreaterThan(baseEggs.Length);
             varEggs.Where(x => x.Species == (ushort)Species.Murkrow)

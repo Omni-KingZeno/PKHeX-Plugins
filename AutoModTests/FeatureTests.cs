@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Threading;
 using FluentAssertions;
 using PKHeX.Core;
 using PKHeX.Core.AutoMod;
@@ -361,5 +363,21 @@ public static class FeatureTests
             APILegality.EnableDevMode = dev;
             RecentTrainerCache.SetRecentTrainer(TrainerSettings.DefaultFallback());
         }
+    }
+
+    [Fact]
+    public static void LivingDexTrackingCountExactAndSupportsCancellation()
+    {
+        var sav = BlankSaveFile.Get(GameVersion.RD, "ALMUT");
+        var cfg = new LivingDexConfig { IncludeForms = false, IncludeGenderVariants = false, SetShiny = false, SetAlpha = false };
+        var expectedInGame = Enumerable.Range(1, sav.MaxSpeciesID).Count(s => sav.Personal.IsSpeciesInGame((ushort)s));
+
+        _ = sav.GenerateLivingDex(sav.Personal, cfg, token: TestContext.Current.CancellationToken).ToList();
+        ModLogic.TrackingCount.Should().Be(expectedInGame);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var act = () => sav.GenerateLivingDex(sav.Personal, cfg, cts.Token).ToList();
+        act.Should().Throw<OperationCanceledException>();
     }
 }

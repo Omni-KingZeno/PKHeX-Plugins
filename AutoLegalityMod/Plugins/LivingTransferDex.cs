@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -44,36 +45,45 @@ public class TransferLivingDex : AutoModPlugin
         }
 
         var sav = SaveFileEditor.SAV;
-        var t = new ALMStatusBar("Living Transfer Dex", sav.MaxSpeciesID)
-        {
-            Count = ModLogic.TrackingCount
-        };
+        var destPersonal = GameData.GetPersonal(ModLogic.Config.TransferVersion);
+        var totalSpecies = Enumerable.Range(1, sav.MaxSpeciesID).Count(s => sav.Personal.IsSpeciesInGame((ushort)s) && destPersonal.IsSpeciesInGame((ushort)s));
+        ModLogic.TrackingCount = 0;
+
+        using var cts = new CancellationTokenSource();
+        var t = new ALMStatusBar("Living Transfer Dex", totalSpecies, cts);
         t.Show();
 
         // Wait for the ALM status bar handle to be created
         await Task.Run(() =>
         {
             while (!t.IsHandleCreated)
-                System.Threading.Thread.Sleep(10);
+                Thread.Sleep(10);
         });
 
         // After showing the status bar, then start the polling loop
         var pollingTask = Task.Run(() => PollingLoop(t));
 
-        var pkms = await Task.Run(() => sav.GenerateTransferLivingDex().ToArray());
-        List<PKM> extra = [];
+        PKM[]? pkms;
+        try
+        {
+            pkms = await Task.Run(() => sav.GenerateTransferLivingDex(ModLogic.Config, cts.Token).ToArray(), cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            pkms = null;
+        }
+        finally
+        {
+            t.Complete();
+        }
 
-        // Now we can safely close the status bar
-        if (t.InvokeRequired)
-        {
-            t.Invoke(new Action(() => t.Close()));
-        }
-        else
-        {
-            t.Close();
-        }
         // waiting for the task to finish
         await pollingTask;
+
+        if (cts.IsCancellationRequested || pkms is null)
+            return;
+
+        List<PKM> extra = [];
 
         int generated = IngestToBoxes(sav, pkms, extra);
         System.Diagnostics.Debug.WriteLine($"Generated Living Transfer Dex with {pkms.Length} entries.");
@@ -100,7 +110,7 @@ public class TransferLivingDex : AutoModPlugin
     private static void PollingLoop(ALMStatusBar t)
     {
         int lastCount = -1;
-        while (!t.IsDisposed && t.IsHandleCreated)
+        while (t.closedbyuser && !t.IsDisposed && t.IsHandleCreated)
         {
             if (ModLogic.TrackingCount != lastCount)
             {
@@ -115,13 +125,17 @@ public class TransferLivingDex : AutoModPlugin
                     {
                         break;
                     }
+                    catch (InvalidOperationException)
+                    {
+                        break;
+                    }
                 }
                 else
                 {
                     t.Count = lastCount;
                 }
             }
-            System.Threading.Thread.Sleep(50);
+            Thread.Sleep(50);
         }
     }
 

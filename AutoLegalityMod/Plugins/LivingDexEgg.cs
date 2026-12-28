@@ -1,11 +1,13 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using AutoModPlugins.Properties;
 using PKHeX.Core;
 using PKHeX.Core.AutoMod;
 using System.Collections.Generic;
 using Microsoft.VisualBasic.Devices;
+using System.Threading;
 using System.Threading.Tasks;
 using AutoModPlugins.GUI;
 
@@ -35,36 +37,44 @@ public class LivingEggDex : AutoModPlugin
             return;
 
         var sav = SaveFileEditor.SAV;
-        var t = new ALMStatusBar("Living Egg Dex", sav.MaxSpeciesID)
-        {
-            Count = ModLogic.TrackingCount
-        };
+        var totalSpecies = Enumerable.Range(1, sav.MaxSpeciesID).Count(s => sav.Personal.IsSpeciesInGame((ushort)s));
+        ModLogic.TrackingCount = 0;
+
+        using var cts = new CancellationTokenSource();
+        var t = new ALMStatusBar("Living Egg Dex", totalSpecies, cts);
         t.Show();
 
         // Wait for the ALM status bar handle to be created
         await Task.Run(() =>
         {
             while (!t.IsHandleCreated)
-                System.Threading.Thread.Sleep(10);
+                Thread.Sleep(10);
         });
 
         // After showing the status bar, then start the polling loop
         var pollingTask = Task.Run(() => PollingLoop(t));
 
-        var dex = await Task.Run(() => sav.GenerateLivingEggDex(sav.Personal));
-        List<PKM> extra = [];
+        IEnumerable<PKM>? dex;
+        try
+        {
+            dex = await Task.Run(() => sav.GenerateLivingEggDex(sav.Personal, ModLogic.Config, cts.Token).ToList(), cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            dex = null;
+        }
+        finally
+        {
+            t.Complete();
+        }
 
-        // Now we can safely close the status bar
-        if (t.InvokeRequired)
-        {
-            t.Invoke(new Action(() => t.Close()));
-        }
-        else
-        {
-            t.Close();
-        }
         // waiting for the task to finish
         await pollingTask;
+
+        if (cts.IsCancellationRequested || dex is null)
+            return;
+
+        List<PKM> extra = [];
 
         int generated = IngestToBoxes(sav, dex, extra);
         System.Diagnostics.Debug.WriteLine($"Generated Living Egg Dex with {generated} entries.");
@@ -91,7 +101,7 @@ public class LivingEggDex : AutoModPlugin
     private static void PollingLoop(ALMStatusBar t)
     {
         int lastCount = -1;
-        while (!t.IsDisposed && t.IsHandleCreated)
+        while (t.closedbyuser && !t.IsDisposed && t.IsHandleCreated)
         {
             if (ModLogic.TrackingCount != lastCount)
             {
@@ -106,13 +116,17 @@ public class LivingEggDex : AutoModPlugin
                     {
                         break;
                     }
+                    catch (InvalidOperationException)
+                    {
+                        break;
+                    }
                 }
                 else
                 {
                     t.Count = lastCount;
                 }
             }
-            System.Threading.Thread.Sleep(50);
+            Thread.Sleep(50);
         }
     }
 

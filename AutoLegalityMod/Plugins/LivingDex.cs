@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using AutoModPlugins.Properties;
 using PKHeX.Core;
@@ -9,7 +10,6 @@ using Microsoft.VisualBasic.Devices;
 using System.Threading.Tasks;
 using System.Threading;
 using AutoModPlugins.GUI;
-using System.Threading;
 
 namespace AutoModPlugins;
 
@@ -38,10 +38,13 @@ public class LivingDex : AutoModPlugin
         if (prompt != DialogResult.Yes)
             return;
         var sav = SaveFileEditor.SAV;
-        var t = new ALMStatusBar("Living Dex", sav.MaxSpeciesID);
-        t.Show();
+        var totalSpecies = Enumerable.Range(1, sav.MaxSpeciesID).Count(s => sav.Personal.IsSpeciesInGame((ushort)s));
+        ModLogic.TrackingCount = 0;
 
-        cts = new CancellationTokenSource();
+        using var localCts = new CancellationTokenSource();
+        cts = localCts;
+        var t = new ALMStatusBar("Living Dex", totalSpecies, localCts);
+        t.Show();
 
         // Wait for the ALM status bar handle to be created
         await Task.Run(() =>
@@ -53,34 +56,28 @@ public class LivingDex : AutoModPlugin
         // After showing the status bar, then start the polling loop
         var pollingTask = Task.Run(() => PollingLoop(t));
 
-        IEnumerable<PKM> dex;
+        IEnumerable<PKM>? dex;
         try
         {
-            dex = await Task.Run(() => sav.GenerateLivingDex(sav.Personal), cts.Token);
+            dex = await Task.Run(() => sav.GenerateLivingDex(sav.Personal, ModLogic.Config, localCts.Token).ToList(), localCts.Token);
         }
         catch (OperationCanceledException)
         {
-            dex = null!;
+            dex = null;
+        }
+        finally
+        {
+            cts = null;
+            t.Complete();
         }
 
-        List<PKM> extra = [];
-
-        // Now we can safely close the status bar
-        if (t.InvokeRequired)
-        {
-            t.Invoke(new Action(() => t.Close()));
-        }
-        else
-        {
-            t.Close();
-        }
         // waiting for the task to finish
         await pollingTask;
 
-        if (cts.IsCancellationRequested || dex is null)
+        if (localCts.IsCancellationRequested || dex is null)
             return;
 
-        cts.Cancel();
+        List<PKM> extra = [];
         prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, "Overwrite any existing Pokémon in your boxes?");
         int generated = IngestToBoxes(sav, dex, extra, prompt == DialogResult.Yes);
         System.Diagnostics.Debug.WriteLine($"Generated Living Dex with {generated} entries.");
@@ -106,7 +103,7 @@ public class LivingDex : AutoModPlugin
     private static void PollingLoop(ALMStatusBar t)
     {
         int lastCount = -1;
-        while (!t.IsDisposed && t.IsHandleCreated)
+        while (t.closedbyuser && !t.IsDisposed && t.IsHandleCreated)
         {
             if (ModLogic.TrackingCount != lastCount)
             {
@@ -118,6 +115,10 @@ public class LivingDex : AutoModPlugin
                         t.Invoke(new Action(() => t.Count = lastCount));
                     }
                     catch (ObjectDisposedException)
+                    {
+                        break;
+                    }
+                    catch (InvalidOperationException)
                     {
                         break;
                     }

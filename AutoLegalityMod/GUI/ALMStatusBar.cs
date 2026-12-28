@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace AutoModPlugins.GUI;
@@ -7,40 +8,59 @@ public partial class ALMStatusBar : Form
 {
     private int _count;
     private int _maxTasks;
+    private readonly CancellationTokenSource? _cts;
     public bool closedbyuser = true;
     public int Count
     {
         get => _count;
         set
         {
+            if (IsDisposed)
+                return;
             _count = value;
-            pb_status.Value = Math.Min(_count, pb_status.Maximum);
+            pb_status.Value = Math.Clamp(_count, pb_status.Minimum, pb_status.Maximum);
             L_status.Text = $"{_count}/{_maxTasks} completed";
         }
     }
 
-    public ALMStatusBar(string title, int amountOftasks)
+    public ALMStatusBar(string title, int amountOftasks, CancellationTokenSource? cts = null)
     {
         InitializeComponent();
         this.Text = title;
         this.FormClosing += ALMStatusBar_FormClosing;
-        _maxTasks = amountOftasks;
-        pb_status.Maximum = amountOftasks;
+        _maxTasks = Math.Max(1, amountOftasks);
+        _cts = cts;
+        pb_status.Maximum = _maxTasks;
         Count = 0;
     }
 
-    private void ALMStatusBar_FormClosing(object? sender, EventArgs e)
+    public void Complete()
     {
-        if (e is FormClosingEventArgs fcea && fcea.CloseReason == CloseReason.UserClosing)
+        closedbyuser = false;
+        if (IsDisposed)
+            return;
+        try
         {
-            var prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, "Are you sure you want to cancel the Living Dex generation?");
-            if (prompt != DialogResult.Yes)
-            {
-                fcea.Cancel = true;
-                return;
-            }
-            LivingDex.cts?.Cancel();
-
+            if (InvokeRequired)
+                Invoke(Close);
+            else
+                Close();
         }
+        catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
+    }
+
+    private void ALMStatusBar_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (!closedbyuser || e.CloseReason != CloseReason.UserClosing)
+            return;
+
+        var prompt = WinFormsUtil.Prompt(MessageBoxButtons.YesNo, "Are you sure you want to cancel the Living Dex generation?");
+        if (prompt != DialogResult.Yes)
+        {
+            e.Cancel = true;
+            return;
+        }
+        (_cts ?? LivingDex.cts)?.Cancel();
     }
 }
