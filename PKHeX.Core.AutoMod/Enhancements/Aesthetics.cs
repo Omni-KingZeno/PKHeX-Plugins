@@ -1122,9 +1122,15 @@ public static class Aesthetics
         return count;
     }
 
-    public static bool NonFormGenderVariant(Species species) => NonFormGenderVariants.Contains(species);
+    public static bool NonFormGenderVariant(Species species, byte form = 0)
+    {
+        if (!NonFormGenderVariants.Contains(species))
+            return false;
 
-    public static HashSet<Species> NonFormGenderVariants =>
+        return form == 0 || (species == Species.Sneasel && form == 1);
+    }
+
+    public static HashSet<Species> NonFormGenderVariants { get; } =
     [
         Species.Venusaur,
         Species.Butterfree,
@@ -1158,6 +1164,8 @@ public static class Aesthetics
         Species.Aipom,
         Species.Wooper,
         Species.Quagsire,
+        Species.Murkrow,
+        Species.Wobbuffet,
         Species.Girafarig,
         Species.Gligar,
         Species.Steelix,
@@ -1208,6 +1216,7 @@ public static class Aesthetics
         Species.Garchomp,
         Species.Hippopotas,
         Species.Hippowdon,
+        Species.Croagunk,
         Species.Toxicroak,
         Species.Finneon,
         Species.Lumineon,

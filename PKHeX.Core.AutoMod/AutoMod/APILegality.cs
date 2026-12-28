@@ -191,7 +191,7 @@ public static class APILegality
             }
             // Verify the Legality of what we generated, and exit if it is valid.
             var la = new LegalityAnalysis(pk);
-            if (la.Valid && pk.Species == set.Species) // Encounter Trades that evolve may cause higher than expected species
+            if (la.Valid && pk.Species == set.Species && (set.Gender is null || !pk.PersonalInfo.IsDualGender || pk.Gender == set.Gender)) // Encounter Trades that evolve may cause higher than expected species
             {
                 satisfied = LegalizationResult.Regenerated;
                 return pk;
@@ -1443,6 +1443,8 @@ public static class APILegality
 
             // Create the PKM from the template.
             var raw = enc.GetPokemonFromEncounter(dest, criteria, set);
+            if (raw is PK2 && set.Gender is { } g && raw.Gender != g)
+                raw.SetGender(g);
             if (raw.Species is (ushort)Species.Scatterbug)
                 raw.Form = set.Form;
             raw.IsEgg = true;

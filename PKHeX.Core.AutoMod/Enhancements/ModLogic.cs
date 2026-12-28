@@ -101,18 +101,11 @@ public static class ModLogic
                         formarg++;
                     }
                 }
-                if (!personal.IsPresentInGame(s, form) || HasNoBoxForm(s, f, sav))
+                if (!personal.IsPresentInGame(s, form) || HasNoBoxForm(s, form, sav))
                     continue;
 
-                var gendersToGenerate = new List<byte> { 2 };
-
-                if (cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s) && generation != 1)
-                {
-                    if (s == (ushort)Pikachu && form != 0)
-                        gendersToGenerate = [0];
-                    else
-                        gendersToGenerate = [0, 1];
-                }
+                var isGenderVariant = cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s, form) && generation != 1;
+                byte[] gendersToGenerate = isGenderVariant ? [0, 1] : [2];
 
                 foreach (var gender in gendersToGenerate)
                 {
@@ -120,7 +113,10 @@ public static class ModLogic
                     if (pk is null)
                         continue;
 
-                    bool exists = pklist.Any(x => x.Species == pk.Species && x.Form == pk.Form && (!cfg.IncludeGenderVariants || !Aesthetics.NonFormGenderVariant((Species)s) || x.Gender == pk.Gender) && x.Species != (ushort)Alcremie);
+                    if (pk.Form != form && !(generation == 2 && s == (ushort)Unown && cfg.SetShiny))
+                        continue;
+
+                    bool exists = pklist.Any(x => x.Species == pk.Species && x.Form == pk.Form && (!isGenderVariant || x.Gender == pk.Gender) && x.Species != (ushort)Alcremie);
 
                     if (exists)
                         continue;
@@ -177,18 +173,12 @@ public static class ModLogic
 
             for (byte f = 0; f < num_forms; f++)
             {
-                if (!destPersonal.IsPresentInGame(s, f) || !srcPersonal.IsPresentInGame(s, f) || HasNoBoxForm(s, f, src))
-                    continue;
                 var form = cfg.IncludeForms ? f : GetBaseForm((Species)s, f, src);
+                if (!destPersonal.IsPresentInGame(s, form) || !srcPersonal.IsPresentInGame(s, form) || HasNoBoxForm(s, form, src))
+                    continue;
 
-                var gendersToGenerate = new List<byte> { 2 };
-                if (cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s) && src.Generation != 1)
-                {
-                    if (s == (ushort)Species.Pikachu && form != 0)
-                        gendersToGenerate = [0];
-                    else
-                        gendersToGenerate = [0, 1];
-                }
+                var isGenderVariant = cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s, form) && src.Generation != 1;
+                byte[] gendersToGenerate = isGenderVariant ? [0, 1] : [2];
 
                 foreach (var gender in gendersToGenerate)
                 {
@@ -200,7 +190,7 @@ public static class ModLogic
                         continue;
                     
                     bool exists = pklist.Any(x => x.Species == pk.Species && x.Form == pk.Form &&
-                        (!cfg.IncludeGenderVariants || !Aesthetics.NonFormGenderVariant((Species)s) || x.Gender == pk.Gender));
+                        (!isGenderVariant || x.Gender == pk.Gender));
 
                     if (exists)
                         continue;
@@ -307,18 +297,23 @@ public static class ModLogic
     private static PKM? GetRandomEncounter(PKM blank, ITrainerInfo tr, ushort species, byte form, byte gender, bool shiny, bool alpha)
     {
         blank.Species = species;
-        if (gender == 2)
-            blank.GetSaneGender();
-        else
-            blank.SetSaneGender(gender);
         if (species is ((ushort)Meowstic) or ((ushort)Indeedee))
         {
+            blank.Form = form;
             blank.Gender = form;
-            blank.Form = blank.Gender;
+        }
+        else if (species == (ushort)Pikachu && tr.Generation == 6 && form != 0)
+        {
+            blank.Form = form;
+            blank.Gender = 1;
         }
         else
         {
             blank.Form = form;
+            if (gender == 2)
+                blank.Gender = blank.GetSaneGender();
+            else
+                blank.SetSaneGender(gender);
         }
 
         var template = EntityBlank.GetBlank(tr);
@@ -343,8 +338,17 @@ public static class ModLogic
         if (template is IAlphaReadOnly && alpha && tr.Version >= GameVersion.PLA)
             setText += Environment.NewLine + "Alpha: Yes";
 
+        byte? targetGender = species switch
+        {
+            (ushort)Meowstic or (ushort)Indeedee => form,
+            (ushort)Pikachu when tr.Generation == 6 && form != 0 => 1,
+            _ => gender == 2 ? null : gender,
+        };
         var sset = new ShowdownSet(setText);
-        var set = new RegenTemplate(sset) { Nickname = string.Empty };
+        var set = new RegenTemplate(sset, tr.Generation) { Nickname = string.Empty };
+        if (species == (ushort)Pikachu && tr.Generation == 6 && form != 0)
+            set.Form = blank.Form;
+        set.Gender = targetGender;
         template.ApplySetDetails(set);
 
         var t = template.Clone();
@@ -356,7 +360,10 @@ public static class ModLogic
             return pk;
 
         sset = new ShowdownSet(setText.Split('\r')[0]);
-        set = new RegenTemplate(sset) { Nickname = string.Empty };
+        set = new RegenTemplate(sset, tr.Generation) { Nickname = string.Empty };
+        if (species == (ushort)Pikachu && tr.Generation == 6 && form != 0)
+            set.Form = blank.Form;
+        set.Gender = targetGender;
         template.ApplySetDetails(set);
 
         t = template.Clone();
@@ -631,30 +638,24 @@ public static class ModLogic
 
             for (byte f = 0; f < numForms; f++)
             {
-                if (!personal.IsPresentInGame(s, f) || HasNoBoxForm(s, f, sav) || HasNoEggForm((Species)s, f))
+                var form = cfg.IncludeForms ? f : GetBaseForm((Species)s, f, sav);
+                if (!personal.IsPresentInGame(s, form) || HasNoBoxForm(s, form, sav) || HasNoEggForm((Species)s, form))
                     continue;
 
-                var gendersToGenerate = new List<byte> { 2 };
-
-                if (cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s))
-                {
-                    if (s == (ushort)Pikachu && f != 0)
-                        gendersToGenerate = [0];
-                    else
-                        gendersToGenerate = [0, 1];
-                }
+                var isGenderVariant = cfg.IncludeGenderVariants && Aesthetics.NonFormGenderVariant((Species)s, form) && sav.Generation != 1;
+                byte[] gendersToGenerate = isGenderVariant ? [0, 1] : [2];
 
                 foreach (var gender in gendersToGenerate)
                 {
                     var template = new RegenTemplate(new ShowdownSet($"{str.Species[s]}"))
                     {
-                        Form = cfg.IncludeForms ? f : GetBaseForm((Species)s, f, sav)
+                        Form = form
                     };
 
-                    if (Aesthetics.NonFormGenderVariant((Species)s) && gender != 2)
+                    if (isGenderVariant && gender != 2)
                         template.Gender = gender;
 
-                    if ((Species)s is Salazzle or Vespiquen or Kirlia or Gardevoir || ((Species)s is Oinkologne && f == 1))
+                    if ((Species)s is Salazzle or Vespiquen or Kirlia or Gardevoir || ((Species)s is Oinkologne && form == 1))
                         template.Gender = (byte?)Gender.Female;
 
                     var pk = tr.GenerateEgg(template, out var result);

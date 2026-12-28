@@ -237,7 +237,23 @@ public static class ShowdownEdits
     /// <param name="set">Template to grab the set gender</param>
     private static void ApplySetGender(this PKM pk, IBattleTemplate set)
     {
-        pk.Gender = set.Gender ?? pk.GetSaneGender();
+        var gender = set.Gender ?? pk.GetSaneGender();
+        if (pk is PK2)
+        {
+            if (pk.Gender != gender)
+            {
+                var wasShiny = pk.IsShiny;
+                pk.SetGender(gender);
+                if (wasShiny && !pk.IsShiny)
+                {
+                    pk.IV_ATK |= 2;
+                    if (pk.Gender != gender)
+                        pk.SetGender(gender);
+                }
+            }
+            return;
+        }
+        pk.Gender = gender;
     }
 
     /// <summary>
