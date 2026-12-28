@@ -228,4 +228,138 @@ public static class FeatureTests
         pk.IsShiny.Should().BeTrue();
         pk.ShinyXor.Should().BeLessThan(2);
     }
+
+    [Fact]
+    public static void PumpkabooSuperFormPreservedAcrossGenerations()
+    {
+        const string pumpkabooSet = """
+            Pumpkaboo-Super (M) @ Rocky Helmet
+            Ability: Pickup
+            Level: 50
+            Bold Nature
+            IVs: 13 HP / 0 Atk / 5 SpA
+            Ball: Cherish Ball
+            .Version=25
+            ~=Location=40001
+            ~=Version=XY
+            - Incinerate
+            - Flash
+            - Rock Smash
+            - Secret Power
+            """;
+        const string gourgeistSet = """
+            Gourgeist-Super (M)
+            Ability: Pickup
+            Level: 50
+            Bold Nature
+            """;
+
+        var dev = APILegality.EnableDevMode;
+        APILegality.EnableDevMode = true;
+        try
+        {
+            foreach (var ver in new[] { GameVersion.OR, GameVersion.SW })
+            {
+                var sav = BlankSaveFile.Get(ver, "ALMUT");
+                RecentTrainerCache.SetRecentTrainer(sav);
+
+                var gourgeist = new RegenTemplate(new ShowdownSet(gourgeistSet), sav.Generation);
+                gourgeist.Form.Should().Be(3);
+
+                var regen = new RegenTemplate(new ShowdownSet(pumpkabooSet), sav.Generation);
+                regen.Form.Should().Be(3);
+
+                var res = sav.GetLegalFromSet(regen);
+                res.Status.Should().Be(LegalizationResult.Regenerated);
+                res.Created.Form.Should().Be(3);
+                new LegalityAnalysis(res.Created).Valid.Should().BeTrue();
+            }
+        }
+        finally
+        {
+            APILegality.EnableDevMode = dev;
+            RecentTrainerCache.SetRecentTrainer(TrainerSettings.DefaultFallback());
+        }
+    }
+
+    [Fact]
+    public static void LocationsHOMESWSHFilterMatchesHomeGift()
+    {
+        const string celebiSet = """
+            Celebi
+            Ability: Natural Cure
+            Level: 50
+            Dynamax Level: 10
+            Quirky Nature
+            Ball: Cherish Ball
+            Language: French
+            ~=Location=59995
+            .Version=SW
+            ~=Generation=8
+            IVs: 20 Def / 20 SpD / 20 Spe
+            - Leech Seed
+            - Recover
+            - Heal Bell
+            - Safeguard
+            """;
+
+        var dev = APILegality.EnableDevMode;
+        APILegality.EnableDevMode = true;
+        try
+        {
+            var sav = BlankSaveFile.Get(GameVersion.SW, "ALMUT");
+            RecentTrainerCache.SetRecentTrainer(sav);
+
+            var regen = new RegenTemplate(new ShowdownSet(celebiSet), sav.Generation);
+            var res = sav.GetLegalFromSet(regen);
+            res.Status.Should().Be(LegalizationResult.Regenerated);
+            res.Created.MetLocation.Should().Be(59995);
+            res.Created.Language.Should().Be((int)LanguageID.French);
+            new LegalityAnalysis(res.Created).Valid.Should().BeTrue();
+        }
+        finally
+        {
+            APILegality.EnableDevMode = dev;
+            RecentTrainerCache.SetRecentTrainer(TrainerSettings.DefaultFallback());
+        }
+    }
+
+    [Fact]
+    public static void Gen3CXDSetNatureDoesNotBreakPIDNature()
+    {
+        const string misdreavusSet = """
+            Misdreavus (F) @ Spell Tag
+            IVs: 4 Atk / 30 Def
+            Ability: Levitate
+            Level: 37
+            Shiny: Yes
+            Timid Nature
+            ~=Version=CXD
+            - Psybeam
+            - Confuse Ray
+            - Mean Look
+            - Shadow Ball
+            """;
+
+        var dev = APILegality.EnableDevMode;
+        APILegality.EnableDevMode = true;
+        try
+        {
+            for (int i = 0; i < 30; i++)
+            {
+                var sav = BlankSaveFile.Get(GameVersion.X, "ALMUT");
+                RecentTrainerCache.SetRecentTrainer(sav);
+
+                var regen = new RegenTemplate(new ShowdownSet(misdreavusSet), sav.Generation);
+                var res = sav.GetLegalFromSet(regen);
+                var la = new LegalityAnalysis(res.Created);
+                la.Valid.Should().BeTrue($"iteration {i} failed: {la.Report()}");
+            }
+        }
+        finally
+        {
+            APILegality.EnableDevMode = dev;
+            RecentTrainerCache.SetRecentTrainer(TrainerSettings.DefaultFallback());
+        }
+    }
 }

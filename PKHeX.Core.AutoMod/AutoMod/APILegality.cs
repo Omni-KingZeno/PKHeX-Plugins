@@ -87,7 +87,7 @@ public static class APILegality
         var encounters = GetAllEncounters(pk: template, dest, moves: new ReadOnlyMemory<ushort>(set.Moves), gamelist);
         var criteria = EncounterCriteria.GetCriteria(set, template.PersonalInfo, mutations);
         if (regen.EncounterFilters.Any())
-            encounters = encounters.Where(enc => BatchEditingUtil.IsFilterMatch(regen.EncounterFilters, enc));
+            encounters = encounters.Where(enc => IsEncounterFilterMatch(regen.EncounterFilters, enc));
         if (regen.SeedFilters.Any())
             encounters = encounters.Where(enc => enc is (IGenerateSeed32 or IGenerateSeed64)); // Only allow seed generation for seed encounters
         if (ogenc is not null)
@@ -427,6 +427,47 @@ public static class APILegality
     /// <param name="abilityreq">is HA requested</param>
     /// <param name="destVer">version to generate in</param>
     /// <returns>if the encounter is valid or not</returns>
+    internal static bool IsEncounterFilterMatch(IReadOnlyList<StringInstruction> filters, IEncounterable enc)
+    {
+        bool hasSwshHomeLoc = false;
+        foreach (var filter in filters)
+        {
+            if (filter.PropertyName == nameof(IEncounterTemplate.Location)
+                && ushort.TryParse(filter.PropertyValue, out var loc)
+                && LocationsHOME.IsLocationSWSH(loc))
+            {
+                hasSwshHomeLoc = true;
+                break;
+            }
+        }
+
+        if (!hasSwshHomeLoc)
+            return BatchEditingUtil.IsFilterMatch(filters, enc);
+
+        var swshMet = LocationsHOME.GetMetSWSH(enc.Location, enc.Version);
+        foreach (var filter in filters)
+        {
+            if (filter.PropertyName == nameof(IEncounterTemplate.Location)
+                && ushort.TryParse(filter.PropertyValue, out var targetLoc)
+                && LocationsHOME.IsLocationSWSH(targetLoc))
+            {
+                var ok = filter.Comparer switch
+                {
+                    InstructionComparer.IsEqual => swshMet == targetLoc,
+                    InstructionComparer.IsNotEqual => swshMet != targetLoc,
+                    _ => BatchEditingUtil.IsFilterMatch([filter], enc),
+                };
+                if (!ok)
+                    return false;
+                continue;
+            }
+
+            if (!BatchEditingUtil.IsFilterMatch([filter], enc))
+                return false;
+        }
+        return true;
+    }
+
     private static bool IsEncounterValid(IBattleTemplate set, IEncounterTemplate enc, AbilityRequest abilityreq, GameVersion destVer)
     {
         if (enc is EncounterSlot3 && enc.Species == (ushort)Species.Unown && enc.Form != set.Form)

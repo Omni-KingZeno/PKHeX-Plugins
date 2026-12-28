@@ -65,6 +65,13 @@ public static class ShowdownEdits
                 pk.StatAlignment = Nature.Serious;
             return;
         }
+        if (enc.Generation is 3 or 4)
+        {
+            if (pk.Format is >= 5 and <= 7)
+                return;
+            if (pk.Format is 3 or 4 && enc is EncounterShadow3Colo or EncounterShadow3XD or EncounterSlot3XD or EncounterTrade3 or EncounterTrade4PID or EncounterTrade4RanchGift)
+                return;
+        }
         pk.SetNature(val);
         if (enc.Generation is not (3 or 4))
         {

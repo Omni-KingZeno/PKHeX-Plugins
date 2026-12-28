@@ -8,6 +8,9 @@ public static class RegenTemplateExtensions
 {
     public static void SanitizeForm(this RegenTemplate set, byte gen)
     {
+        if (set.Species is (ushort)Species.Pumpkaboo or (ushort)Species.Gourgeist && set.Form == 0 && set.FormName is "Jumbo" or "Super")
+            set.Form = 3;
+
         if (!FormInfo.IsBattleOnlyForm(set.Species, set.Form, gen))
             return;
 
