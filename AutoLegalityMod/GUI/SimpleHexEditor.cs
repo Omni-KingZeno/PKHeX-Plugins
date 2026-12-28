@@ -125,7 +125,7 @@ public partial class SimpleHexEditor : Form
         var bytestring = RTB_RAM.Text.Replace("\t", "").Replace(" ", "").Trim();
         Bytes = Decoder.StringToByteArray(bytestring);
 
-        if (new Keyboard().CtrlKeyDown)
+        if (new Keyboard().CtrlKeyDown && psb is not null && address != 0)
         {
             if (psb.com is not ICommunicatorNX nx)
             {
