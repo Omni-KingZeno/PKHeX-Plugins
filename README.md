@@ -1,7 +1,13 @@
 # PKHeX-Plugins-Zeno
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/Omni-KingZeno/PKHeX-Plugins/total)
-# About  
+
+## Support Server
+Please refer to the [Wiki](https://github.com/Omni-KingZeno/PKHeX-Plugins/wiki) first for usage information and help, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
+
+[<img src="https://canary.discordapp.com/api/guilds/1581074858270523495/widget.png?style=banner2">](https://discord.gg/56cWRKEAX3)
+
+## About  
 This project uses `PKHeX.Core` and PKHeX's `IPlugin` interface to add enhancements to the PKHeX program, namely **Auto**mated **Mod**ifications to simplify creation of legal Pokémon.
 
 This Fork is owned by [@Omni-KingZeno](https://github.com/Omni-KingZeno)<br>
@@ -37,11 +43,6 @@ This fork builds on upstream `PKHeX-Plugins` with the following additions and fi
 - Legends: Z-A (`Gen9a`) encounter-move and partial moveset handling (with pre-HOME ZA form restrictions removed).
 - **`SimpleHexEditor`**: `Ctrl+Click` on **Update** writes bytes live without closing the dialog (guarded against null bot / zero address).
 - **Automated Releases**: Pushes to `Zen` automatically build and publish/update GitHub Releases using `<Version>` in `Directory.Build.props`.
-
-## Support Server
-Please refer to the [Wiki](https://github.com/Omni-KingZeno/PKHeX-Plugins/wiki) first for usage information and help, as most queries are answered there. If you have looked and need additional help, you can join the dedicated Discord server for this mod!
-
-[<img src="https://canary.discordapp.com/api/guilds/1581074858270523495/widget.png?style=banner2">](https://discord.gg/56cWRKEAX3)
 
 ## Building  (Developers Only)
 This project requires an IDE that supports compiling .NET based code, such as Visual Studio 2026, and the [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
