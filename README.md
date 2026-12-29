@@ -1,6 +1,6 @@
 # PKHeX-Plugins-Zeno
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/Omni-KingZeno/ZenBot.NET/total)
+![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/Omni-KingZeno/PKHeX-Plugins/total)
 # About  
 This project uses `PKHeX.Core` and PKHeX's `IPlugin` interface to add enhancements to the PKHeX program, namely **Auto**mated **Mod**ifications to simplify creation of legal Pokémon.
 
