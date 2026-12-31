@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using AutoModPlugins.Properties;
 using PKHeX.Core;
@@ -27,31 +28,59 @@ public class TrainerTemplates : AutoModPlugin
             Directory.CreateDirectory(TrainerPath);
 
         var preservesettings = ParseSettings.Settings.Handler.CheckActiveHandler;
+        var preserveEasterEggs = Legalizer.EnableEasterEggs;
+        var preserveUseTrainerData = APILegality.UseTrainerData;
+        var preservePriority = APILegality.GameVersionPriority;
         ParseSettings.Settings.Handler.CheckActiveHandler = false;
-        var BoxData = new Span<byte>();
-        for (int i = 1; i < 52; i++)
+        Legalizer.EnableEasterEggs = false;
+        APILegality.UseTrainerData = false;
+        APILegality.GameVersionPriority = GameVersionPriorityType.NativeOnly;
+        try
         {
-            if (!Enum.IsDefined(typeof(GameVersion), (byte)i))
-                continue;
-            if (i == 34)
-                continue;
-            var gen = ((GameVersion)i).Generation == 0 ? 1 : ((GameVersion)i).Generation;
-            var TID = (ushort)Random.Shared.Next(ushort.MaxValue);
-            var SID = (ushort)Random.Shared.Next(ushort.MaxValue);
-            while (TrainerIDVerifier.IsOTIDSuspicious(TID, SID))
-            {
-                TID = (ushort)Random.Shared.Next(ushort.MaxValue);
-                SID = (ushort)Random.Shared.Next(ushort.MaxValue);
-            }
-            var text = $"Pikachu\nOT: {TrainerSettings.DefaultOT}\nTID: {Random.Shared.Next(ushort.MaxValue)}\nSID: {Random.Shared.Next(ushort.MaxValue)}\n.Version={(GameVersion)i}";
-            var set = new RegenTemplate(new ShowdownSet(text), (byte)gen);
+            var versions = Enum.GetValues<GameVersion>()
+                .Where(v => v.IsValidSavedVersion() && v.Context != EntityContext.None
+                    && v is not (GameVersion.GO or GameVersion.BATREV or GameVersion.CP or GameVersion.WI or GameVersion.WA or GameVersion.FRX or GameVersion.LGX));
 
-            var temp = BlankSaveFile.Get((GameVersion)i, TrainerSettings.DefaultOT);
-            var result = temp.GetLegalFromSet(set);
-            result.Created.WriteEncryptedDataStored(BoxData);
-            File.WriteAllBytes(TrainerPath + "/" + result.Created.FileName, BoxData);
+            foreach (var gv in versions)
+            {
+                var temp = BlankSaveFile.Get(gv, TrainerSettings.DefaultOT);
+                var gen = temp.Generation;
+                var tid = (ushort)Random.Shared.Next(ushort.MaxValue);
+                var sid = (ushort)Random.Shared.Next(ushort.MaxValue);
+                while (TrainerIDVerifier.IsOTIDSuspicious(tid, sid))
+                {
+                    tid = (ushort)Random.Shared.Next(ushort.MaxValue);
+                    sid = (ushort)Random.Shared.Next(ushort.MaxValue);
+                }
+
+                var species = gv == GameVersion.CXD ? "Eevee" : "Magikarp";
+                var text = gen <= 2
+                    ? species
+                    : $"{species}\n~=Version={gv}\n.Version={gv}";
+
+                RecentTrainerCache.SetRecentTrainer(temp);
+                var set = new RegenTemplate(new ShowdownSet(text), gen);
+                var result = temp.GetLegalFromSet(set);
+                var pk = result.Created;
+                pk.TID16 = tid;
+                if (gen >= 3)
+                {
+                    pk.SID16 = sid;
+                    if (pk.IsShiny)
+                        pk.SID16 ^= 8;
+                }
+                var boxData = new byte[pk.SIZE_STORED];
+                pk.WriteDecryptedDataStored(boxData);
+                File.WriteAllBytes(Path.Combine(TrainerPath, $"{gv} - {pk.FileName}"), boxData);
+            }
         }
-        ParseSettings.Settings.Handler.CheckActiveHandler = preservesettings;
+        finally
+        {
+            ParseSettings.Settings.Handler.CheckActiveHandler = preservesettings;
+            Legalizer.EnableEasterEggs = preserveEasterEggs;
+            APILegality.UseTrainerData = preserveUseTrainerData;
+            APILegality.GameVersionPriority = preservePriority;
+        }
 
         var page = new TaskDialogPage
         {
